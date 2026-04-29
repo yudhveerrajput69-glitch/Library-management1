@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bibliotheca — Smart Library System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<!-- ─────────────────── TOAST CONTAINER ─────────────────── -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- ─────────────────── LOGIN PAGE ─────────────────── -->
+<div id="loginPage" class="page active">
+  <div class="login-bg">
+    <div class="login-orb orb1"></div>
+    <div class="login-orb orb2"></div>
+    <div class="login-orb orb3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+  <div class="login-wrapper">
+    <div class="login-left">
+      <div class="brand-mark">
+        <div class="brand-icon"><i class="fa-solid fa-book-open"></i></div>
+        <div>
+          <div class="brand-name">Bibliotheca</div>
+          <div class="brand-tagline">Smart Library System</div>
+        </div>
+      </div>
+      <h1 class="login-headline">Knowledge<br/><em>Curated</em><br/>for You.</h1>
+      <p class="login-subtext">Access thousands of books, manage your reading list, and track your literary journey all in one place.</p>
+      <div class="login-stats">
+        <div class="stat-pill"><span id="totalBooksCount">0</span> Books</div>
+        <div class="stat-pill"><span id="totalUsersCount">0</span> Members</div>
+        <div class="stat-pill"><span id="issuedBooksCount">0</span> On Loan</div>
+      </div>
+    </div>
+    <div class="login-right">
+      <div class="login-card">
+        <div class="login-card-header">
+          <h2>Welcome Back</h2>
+          <p>Sign in to your account</p>
+        </div>
+        <div class="role-switcher">
+          <button class="role-btn active" data-role="user" onclick="setRole('user')">
+            <i class="fa-solid fa-user"></i> Member
+          </button>
+          <button class="role-btn" data-role="librarian" onclick="setRole('librarian')">
+            <i class="fa-solid fa-user-tie"></i> Librarian
+          </button>
+        </div>
+        <div class="login-form">
+          <div class="field-group">
+            <label>Email Address</label>
+            <div class="input-wrap">
+              <i class="fa-regular fa-envelope"></i>
+              <input type="email" id="loginEmail" placeholder="you@example.com" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label>Password</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="loginPassword" placeholder="••••••••" />
+              <button class="toggle-pass" onclick="togglePass(this)"><i class="fa-regular fa-eye"></i></button>
+            </div>
+          </div>
+          <div id="loginError" class="login-error hidden"></div>
+          <button class="btn-login" onclick="handleLogin()">
+            <span>Sign In</span> <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <p class="login-hint">
+            <i class="fa-solid fa-circle-info"></i>
+            Librarian: admin@gmail.com / 1234 &nbsp;|&nbsp; Register as member below
+          </p>
+          <button class="btn-register-link" onclick="showRegister()">
+            New member? <strong>Create account →</strong>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────── REGISTER PAGE ─────────────────── -->
+<div id="registerPage" class="page">
+  <div class="login-bg">
+    <div class="login-orb orb1"></div>
+    <div class="login-orb orb2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+  <div class="auth-center">
+    <div class="auth-card">
+      <div class="auth-card-top">
+        <div class="brand-mark small">
+          <div class="brand-icon sm"><i class="fa-solid fa-book-open"></i></div>
+          <span class="brand-name sm">Bibliotheca</span>
+        </div>
+        <h2>Create Account</h2>
+        <p>Join our reading community</p>
+      </div>
+      <div class="field-group">
+        <label>Full Name</label>
+        <div class="input-wrap">
+          <i class="fa-regular fa-user"></i>
+          <input type="text" id="regName" placeholder="Your full name" />
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <i class="fa-regular fa-envelope"></i>
+          <input type="email" id="regEmail" placeholder="you@example.com" />
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="regPassword" placeholder="Min. 4 characters" />
+        </div>
+      </div>
+      <div id="regError" class="login-error hidden"></div>
+      <button class="btn-login" onclick="handleRegister()">
+        <span>Create Account</span> <i class="fa-solid fa-user-plus"></i>
+      </button>
+      <button class="btn-register-link" onclick="showLogin()">
+        Already a member? <strong>Sign in →</strong>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────── USER DASHBOARD ─────────────────── -->
+<div id="userDashboard" class="page dashboard">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="userSidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon sm"><i class="fa-solid fa-book-open"></i></div>
+      <span class="brand-name sm">Bibliotheca</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-tab="uHome" onclick="switchUserTab('uHome',this)">
+        <i class="fa-solid fa-house"></i><span>Home</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="uBooks" onclick="switchUserTab('uBooks',this)">
+        <i class="fa-solid fa-books"></i><span>All Books</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="uIssued" onclick="switchUserTab('uIssued',this)">
+        <i class="fa-solid fa-bookmark"></i><span>My Books</span>
+        <span class="nav-badge" id="issuedBadge">0</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="uFavorites" onclick="switchUserTab('uFavorites',this)">
+        <i class="fa-solid fa-heart"></i><span>Favorites</span>
+        <span class="nav-badge" id="favBadge">0</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="uHistory" onclick="switchUserTab('uHistory',this)">
+        <i class="fa-solid fa-clock-rotate-left"></i><span>History</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="uProfile" onclick="switchUserTab('uProfile',this)">
+        <i class="fa-solid fa-circle-user"></i><span>Profile</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="theme-toggle" onclick="toggleTheme()">
+        <i class="fa-solid fa-moon" id="themeIcon"></i>
+        <span id="themeLabel">Dark Mode</span>
+      </div>
+      <button class="btn-logout" onclick="logout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dash-main">
+    <header class="dash-header">
+      <button class="menu-toggle" onclick="toggleSidebar('userSidebar')"><i class="fa-solid fa-bars"></i></button>
+      <div class="header-title" id="userHeaderTitle">Dashboard</div>
+      <div class="header-actions">
+        <div class="search-bar" id="userSearchBar" style="display:none">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="userSearchInput" placeholder="Search title or author…" oninput="filterBooks()" />
+        </div>
+        <div class="user-chip">
+          <div class="avatar" id="userAvatar">U</div>
+          <span id="userDisplayName">User</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- HOME TAB -->
+    <section class="tab-content active" id="tab-uHome">
+      <div class="welcome-banner">
+        <div class="welcome-text">
+          <p class="welcome-greeting" id="greetingMsg">Good morning,</p>
+          <h2 id="welcomeName">Reader</h2>
+          <p class="welcome-sub">Ready to explore today?</p>
+        </div>
+        <div class="welcome-art"><i class="fa-solid fa-book-open-reader"></i></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon teal"><i class="fa-solid fa-books"></i></div>
+          <div><div class="stat-num" id="uTotalBooks">0</div><div class="stat-lbl">Total Books</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><i class="fa-solid fa-bookmark"></i></div>
+          <div><div class="stat-num" id="uMyIssued">0</div><div class="stat-lbl">My Issued</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon rose"><i class="fa-solid fa-heart"></i></div>
+          <div><div class="stat-num" id="uMyFavs">0</div><div class="stat-lbl">Favorites</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon violet"><i class="fa-solid fa-check-circle"></i></div>
+          <div><div class="stat-num" id="uAvailable">0</div><div class="stat-lbl">Available</div></div>
+        </div>
+      </div>
+      <div class="section-header">
+        <h3>Recently Added</h3>
+        <button class="link-btn" onclick="switchUserTab('uBooks',null)">View all →</button>
+      </div>
+      <div class="books-grid" id="recentBooksGrid"></div>
+      <div class="section-header" style="margin-top:2rem">
+        <h3>My Active Loans</h3>
+      </div>
+      <div class="books-grid" id="homeIssuedGrid"></div>
+    </section>
+
+    <!-- ALL BOOKS TAB -->
+    <section class="tab-content" id="tab-uBooks">
+      <div class="toolbar">
+        <div class="filter-chips" id="categoryFilterChips">
+          <button class="chip active" onclick="setCatFilter('all',this)">All</button>
+        </div>
+        <select class="select-sort" id="sortSelect" onchange="filterBooks()">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="az">A → Z</option>
+          <option value="za">Z → A</option>
+        </select>
+      </div>
+      <div class="books-grid" id="allBooksGrid"></div>
+    </section>
+
+    <!-- MY BOOKS TAB -->
+    <section class="tab-content" id="tab-uIssued">
+      <div class="section-header"><h3>My Issued Books</h3></div>
+      <div class="books-grid" id="issuedBooksGrid"></div>
+    </section>
+
+    <!-- FAVORITES TAB -->
+    <section class="tab-content" id="tab-uFavorites">
+      <div class="section-header"><h3>My Favorites</h3></div>
+      <div class="books-grid" id="favoritesGrid"></div>
+    </section>
+
+    <!-- HISTORY TAB -->
+    <section class="tab-content" id="tab-uHistory">
+      <div class="section-header"><h3>Activity History</h3></div>
+      <div class="activity-list" id="userActivityList"></div>
+    </section>
+
+    <!-- PROFILE TAB -->
+    <section class="tab-content" id="tab-uProfile">
+      <div class="profile-card">
+        <div class="profile-avatar" id="profileAvatar">U</div>
+        <h2 id="profileName">User Name</h2>
+        <p id="profileEmail" class="profile-email">user@email.com</p>
+        <div class="profile-stats">
+          <div class="ps-item"><span id="pTotalIssued">0</span><small>Total Issued</small></div>
+          <div class="ps-item"><span id="pTotalFavs">0</span><small>Favorites</small></div>
+          <div class="ps-item"><span id="pTotalRated">0</span><small>Rated</small></div>
+        </div>
+        <div class="profile-edit-form">
+          <div class="field-group">
+            <label>Full Name</label>
+            <div class="input-wrap"><i class="fa-regular fa-user"></i><input type="text" id="editName" /></div>
+          </div>
+          <div class="field-group">
+            <label>New Password</label>
+            <div class="input-wrap"><i class="fa-solid fa-lock"></i><input type="password" id="editPassword" placeholder="Leave blank to keep" /></div>
+          </div>
+          <button class="btn-primary" onclick="saveProfile()"><i class="fa-solid fa-save"></i> Save Changes</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ─────────────────── ADMIN DASHBOARD ─────────────────── -->
+<div id="adminDashboard" class="page dashboard">
+  <aside class="sidebar" id="adminSidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon sm"><i class="fa-solid fa-book-open"></i></div>
+      <span class="brand-name sm">Bibliotheca</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-tab="aHome" onclick="switchAdminTab('aHome',this)">
+        <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="aBooks" onclick="switchAdminTab('aBooks',this)">
+        <i class="fa-solid fa-books"></i><span>Books</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="aIssue" onclick="switchAdminTab('aIssue',this)">
+        <i class="fa-solid fa-hand-holding-heart"></i><span>Issue Book</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="aReturn" onclick="switchAdminTab('aReturn',this)">
+        <i class="fa-solid fa-rotate-left"></i><span>Returns</span>
+        <span class="nav-badge" id="returnsBadge">0</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="aMembers" onclick="switchAdminTab('aMembers',this)">
+        <i class="fa-solid fa-users"></i><span>Members</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="aActivity" onclick="switchAdminTab('aActivity',this)">
+        <i class="fa-solid fa-chart-line"></i><span>Activity</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="theme-toggle" onclick="toggleTheme()">
+        <i class="fa-solid fa-moon" id="adminThemeIcon"></i>
+        <span id="adminThemeLabel">Dark Mode</span>
+      </div>
+      <button class="btn-logout" onclick="logout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+    <header class="dash-header">
+      <button class="menu-toggle" onclick="toggleSidebar('adminSidebar')"><i class="fa-solid fa-bars"></i></button>
+      <div class="header-title" id="adminHeaderTitle">Dashboard</div>
+      <div class="header-actions">
+        <div class="user-chip">
+          <div class="avatar librarian-av">L</div>
+          <span>Librarian</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ADMIN HOME -->
+    <section class="tab-content active" id="tab-aHome">
+      <div class="welcome-banner admin-banner">
+        <div class="welcome-text">
+          <p class="welcome-greeting">Library Overview</p>
+          <h2>Admin Dashboard</h2>
+          <p class="welcome-sub">Manage your collection effortlessly</p>
+        </div>
+        <div class="welcome-art"><i class="fa-solid fa-building-columns"></i></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon teal"><i class="fa-solid fa-books"></i></div>
+          <div><div class="stat-num" id="aTotalBooks">0</div><div class="stat-lbl">Total Books</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><i class="fa-solid fa-bookmark"></i></div>
+          <div><div class="stat-num" id="aIssuedBooks">0</div><div class="stat-lbl">Issued</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+          <div><div class="stat-num" id="aAvailBooks">0</div><div class="stat-lbl">Available</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon rose"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div><div class="stat-num" id="aOverdueBooks">0</div><div class="stat-lbl">Overdue</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon violet"><i class="fa-solid fa-users"></i></div>
+          <div><div class="stat-num" id="aTotalMembers">0</div><div class="stat-lbl">Members</div></div>
+        </div>
+      </div>
+      <div class="admin-home-grid">
+        <div class="admin-section-card">
+          <div class="section-header"><h3>Recent Activity</h3></div>
+          <div class="activity-list short" id="adminRecentActivity"></div>
+        </div>
+        <div class="admin-section-card">
+          <div class="section-header"><h3>Overdue Books</h3></div>
+          <div id="overdueList" class="overdue-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOKS MANAGEMENT -->
+    <section class="tab-content" id="tab-aBooks">
+      <div class="section-header">
+        <h3>Book Collection</h3>
+        <button class="btn-primary" onclick="openBookModal()"><i class="fa-solid fa-plus"></i> Add Book</button>
+      </div>
+      <div class="toolbar">
+        <div class="input-wrap search-inline">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="adminBookSearch" placeholder="Search books…" oninput="renderAdminBooks()" />
+        </div>
+        <select class="select-sort" id="adminCatFilter" onchange="renderAdminBooks()">
+          <option value="all">All Categories</option>
+        </select>
+      </div>
+      <div class="books-table-wrap">
+        <table class="books-table">
+          <thead>
+            <tr>
+              <th>Title</th><th>Author</th><th>Category</th><th>Year</th><th>Status</th><th>Rating</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminBooksTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ISSUE BOOK -->
+    <section class="tab-content" id="tab-aIssue">
+      <div class="section-header"><h3>Issue a Book</h3></div>
+      <div class="issue-form-card">
+        <div class="field-group">
+          <label>Select Member</label>
+          <div class="input-wrap">
+            <i class="fa-regular fa-user"></i>
+            <select id="issueMember"><option value="">Choose member…</option></select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Select Book</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-book"></i>
+            <select id="issueBook"><option value="">Choose available book…</option></select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Due Date</label>
+          <div class="input-wrap">
+            <i class="fa-regular fa-calendar"></i>
+            <input type="date" id="issueDueDate" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="issueBookToUser()"><i class="fa-solid fa-hand-holding-heart"></i> Issue Book</button>
+      </div>
+      <div class="section-header" style="margin-top:2rem"><h3>Currently Issued</h3></div>
+      <div class="books-table-wrap">
+        <table class="books-table">
+          <thead><tr><th>Book</th><th>Member</th><th>Issued On</th><th>Due Date</th><th>Status</th></tr></thead>
+          <tbody id="issuedBooksTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RETURNS -->
+    <section class="tab-content" id="tab-aReturn">
+      <div class="section-header"><h3>Process Returns</h3></div>
+      <div class="books-table-wrap">
+        <table class="books-table">
+          <thead><tr><th>Book</th><th>Member</th><th>Issued On</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="returnBooksTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MEMBERS -->
+    <section class="tab-content" id="tab-aMembers">
+      <div class="section-header"><h3>Library Members</h3></div>
+      <div class="books-table-wrap">
+        <table class="books-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Books Issued</th><th>Action</th></tr></thead>
+          <tbody id="membersTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ACTIVITY LOG -->
+    <section class="tab-content" id="tab-aActivity">
+      <div class="section-header">
+        <h3>Full Activity Log</h3>
+        <button class="btn-ghost" onclick="clearActivity()"><i class="fa-solid fa-trash"></i> Clear</button>
+      </div>
+      <div class="activity-list" id="adminActivityList"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ─────────────────── BOOK MODAL ─────────────────── -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add New Book</h3>
+      <button class="modal-close" onclick="closeBookModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editBookId" />
+      <div class="modal-grid">
+        <div class="field-group">
+          <label>Title *</label>
+          <div class="input-wrap"><i class="fa-solid fa-book"></i><input type="text" id="bookTitle" placeholder="Book title" /></div>
+        </div>
+        <div class="field-group">
+          <label>Author *</label>
+          <div class="input-wrap"><i class="fa-regular fa-user"></i><input type="text" id="bookAuthor" placeholder="Author name" /></div>
+        </div>
+        <div class="field-group">
+          <label>Category *</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-tag"></i>
+            <input type="text" id="bookCategory" list="categoryList" placeholder="e.g. Fiction, Science" />
+            <datalist id="categoryList"></datalist>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Year</label>
+          <div class="input-wrap"><i class="fa-regular fa-calendar"></i><input type="number" id="bookYear" placeholder="2024" min="1000" max="2099" /></div>
+        </div>
+        <div class="field-group">
+          <label>ISBN</label>
+          <div class="input-wrap"><i class="fa-solid fa-barcode"></i><input type="text" id="bookISBN" placeholder="Optional" /></div>
+        </div>
+        <div class="field-group">
+          <label>Total Copies</label>
+          <div class="input-wrap"><i class="fa-solid fa-copy"></i><input type="number" id="bookCopies" value="1" min="1" /></div>
+        </div>
+      </div>
+      <div class="field-group full-width">
+        <label>Description</label>
+        <div class="input-wrap"><i class="fa-solid fa-align-left"></i><textarea id="bookDesc" placeholder="Short description…" rows="2"></textarea></div>
+      </div>
+      <div id="modalError" class="login-error hidden"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeBookModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveBook()"><i class="fa-solid fa-save"></i> Save Book</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────── BOOK DETAIL MODAL ─────────────────── -->
+<div class="modal-overlay" id="bookDetailModal">
+  <div class="modal-box detail-modal">
+    <div class="modal-header">
+      <h3 id="detailTitle">Book Details</h3>
+      <button class="modal-close" onclick="closeDetailModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="book-detail-layout">
+        <div class="book-cover-lg" id="detailCover"></div>
+        <div class="book-detail-info">
+          <h2 id="detailBookTitle"></h2>
+          <p class="detail-author" id="detailAuthor"></p>
+          <div class="detail-meta">
+            <span id="detailCategory"></span>
+            <span id="detailYear"></span>
+            <span id="detailISBN"></span>
+          </div>
+          <p class="detail-desc" id="detailDesc"></p>
+          <div class="rating-section">
+            <span>Your Rating:</span>
+            <div class="stars" id="detailStars"></div>
+          </div>
+          <div class="detail-status" id="detailStatus"></div>
+          <div class="detail-actions" id="detailActions"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────── CONFIRM MODAL ─────────────────── -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box confirm-box">
+    <div class="confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p id="confirmMsg">This action cannot be undone.</p>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-danger" id="confirmBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
